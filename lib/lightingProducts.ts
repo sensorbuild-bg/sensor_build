@@ -8,6 +8,7 @@ export type LightingCategory =
   | "commonAreas";
 
 export type LightingSubcategory =
+  | "downlights"
   | "interiorCeiling"
   | "interiorWall"
   | "chandeliers"
@@ -69,6 +70,7 @@ export type LightingProduct = {
   
   // Image in /public
   image: string;
+  sourceUrl?: string;
 };
 
 
@@ -1448,4 +1450,68 @@ export const lightingProducts: LightingProduct[] = [
  image:
 "/images/lighting/exterior/garden/orlo-led-4000k-ip65-12vdc-5m.jpg",
 },
+  {
+    "id": "vivalux-viv003953",
+    "name": "LED луна MONI LED · 8W · 3000K",
+    "nameEn": "MONI LED recessed downlight · 8W · 3000K",
+    "category": "interior",
+    "subcategory": "downlights",
+    "power": 8,
+    "cct": "3000K",
+    "voltage": "230V",
+    "ip": "IP20",
+    "price": 20,
+    "image": "https://shop.vivalux.bg/cache/public/image-product-small-b4f61a95-003953-01.jpg",
+    "sourceUrl": "https://shop.vivalux.bg/bg/product/viv003953",
+    "currency": "EUR"
+  },
+  {
+    "id": "vivalux-viv004758",
+    "name": "LED луна KAPI LED · 5W · CCT · IP54",
+    "nameEn": "KAPI LED recessed downlight · 5W · CCT · IP54",
+    "category": "interior",
+    "subcategory": "downlights",
+    "power": 5,
+    "cct": "CCT",
+    "voltage": "230V",
+    "ip": "IP54",
+    "price": 21,
+    "image": "https://shop.vivalux.bg/cache/public/image-product-small-10247e61-004758-01.jpg",
+    "sourceUrl": "https://shop.vivalux.bg/bg/product/viv004758",
+    "currency": "EUR"
+  },
+  {
+    "id": "vivalux-viv004610",
+    "name": "LED плафониера ODEON LED · 38W · черен · CCT",
+    "nameEn": "ODEON LED ceiling light · 38W · black · CCT",
+    "category": "interior",
+    "subcategory": "interiorCeiling",
+    "power": 38,
+    "cct": [
+      "3000K",
+      "4000K",
+      "6400K"
+    ],
+    "voltage": "230V",
+    "ip": "IP20",
+    "price": 115,
+    "image": "https://shop.vivalux.bg/cache/public/image-product-small-a7ed0d1e-004610-01.jpg",
+    "sourceUrl": "https://shop.vivalux.bg/bg/product/viv004610",
+    "currency": "EUR"
+  },
+  {
+    "id": "vivalux-viv005149",
+    "name": "Фасаден LED аплик DUBLIN · 8W · бял · 4000K · IP65",
+    "nameEn": "DUBLIN LED outdoor wall light · 8W · white · 4000K · IP65",
+    "category": "exterior",
+    "subcategory": "exteriorWall",
+    "power": 8,
+    "cct": "4000K",
+    "voltage": "230V",
+    "ip": "IP65",
+    "price": 45,
+    "image": "https://shop.vivalux.bg/cache/public/image-product-small-ea7d8584-005149-01.jpg",
+    "sourceUrl": "https://shop.vivalux.bg/bg/product/viv005149",
+    "currency": "EUR"
+  },
 ];
