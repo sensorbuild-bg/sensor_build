@@ -40,6 +40,7 @@ type Product = {
   desc: { bg: string; en: string };
 
   priceEur: number;
+  priceOnRequest?: boolean;
   unit?: { bg: string; en: string };
 
   category: Category;
@@ -159,16 +160,16 @@ export default function LightingPage() {
     lang === "bg"
       ? {
           kicker: "SENSOR BUILD • ОСВЕТЛЕНИЕ",
-          h1: "Осветление Vivalux – доставка и монтаж",
+          h1: "Монтаж на осветителни тела в София",
           lead:
-            "Осветлението се подбира за жилищни, офис и общи части, като се съобразява комфортът за очите и реалните условия на обекта. Предлагаме и градинско осветление.",
+            "Монтираме осветителни тела, закупени от вас, или доставяме и монтираме модели Vivalux. От единичен полилей до цялостно осветление на жилища, офиси и общи части в София и региона.",
           sectionTitle: "Каталог осветители",
           note:
             "Посочените цени включват осветителното тяло, доставка и стандартен монтаж.",
           cta: "Запитване",
 
           heroCta1: "Разгледай каталога",
-          heroCta2: "Запитване",
+          heroCta2: "Заяви монтаж",
 
           whyTitle: "Защо Flicker-Free и Ra≥90?",
           whyFlickerTitle: "Без трептене (Flicker-Free)",
@@ -226,22 +227,22 @@ export default function LightingPage() {
 
           rootTitle: "Осветителни тела",
 
-          metaTitle: "Осветление Vivalux – доставка и монтаж | Sensor Build",
+          metaTitle: "Монтаж на осветителни тела в София | Sensor Build",
           metaDesc:
-            "Професионално LED осветление с включена доставка и монтаж.",
+            "Монтаж на полилеи, плафони, аплици, LED луни и осветление в София. Монтаж на ваши тела или доставка и монтаж на Vivalux.",
         }
       : {
           kicker: "SENSOR BUILD • LIGHTING",
-          h1: "Vivalux Lighting – Supply & Installation",
+          h1: "Lighting installation in Sofia",
           lead:
-            "Lighting is selected for residential and commercial spaces with visual comfort and real site conditions in mind. We also provide garden lighting.",
+            "We install fixtures you already own or supply and install Vivalux lighting, from a single chandelier to lighting for homes, offices and common areas in Sofia and nearby towns.",
           sectionTitle: "Lighting catalog",
           note:
             "Prices include the fixture, delivery and standard installation.",
           cta: "Request",
 
           heroCta1: "View catalog",
-          heroCta2: "Request",
+          heroCta2: "Request installation",
 
           whyTitle: "Why Flicker-Free and Ra≥90?",
           whyFlickerTitle: "Flicker-Free",
@@ -299,9 +300,9 @@ export default function LightingPage() {
 
           rootTitle: "Fixtures",
 
-          metaTitle: "Vivalux Lighting – Supply & Installation | Sensor Build",
+          metaTitle: "Lighting installation in Sofia | Sensor Build",
           metaDesc:
-            "Professional LED lighting with delivery and installation included.",
+            "Installation of chandeliers, ceiling lights, wall lights and LED lighting in Sofia. Your fixtures or Vivalux supply and installation.",
         };
 
   useEffect(() => {
@@ -375,6 +376,7 @@ export default function LightingPage() {
         },
 
         priceEur: Number(p.price ?? 0),
+        priceOnRequest: Boolean(p.priceOnRequest || p.price == null),
         unit: p.unit,
 
         category: mappedCategory,
@@ -547,6 +549,47 @@ export default function LightingPage() {
     </div>
   </div>
 </div>
+        <section id="installation" className="mt-10 scroll-mt-32">
+          <h2 className="text-2xl font-semibold md:text-3xl">{lang === "bg" ? "Изберете как да ви помогнем" : "Choose how we can help"}</h2>
+          <div className="mt-5 grid gap-5 md:grid-cols-2">
+            {[
+              { title: lang === "bg" ? "Само монтаж" : "Installation only", body: lang === "bg" ? "Вече имате осветителни тела? Монтираме полилеи, плафони, аплици, LED луни, спотове и други тела независимо от марката. Цената се уточнява според броя, вида и условията на монтаж." : "Already have fixtures? We install chandeliers, ceiling lights, wall lights, downlights and spots regardless of brand. Pricing depends on quantity, type and site conditions.", href: "/contacts", cta: lang === "bg" ? "Поискай оферта за монтаж" : "Request installation quote" },
+              { title: lang === "bg" ? "Доставка и монтаж" : "Supply and installation", body: lang === "bg" ? "Изберете осветление Vivalux от каталога по-долу. Посочените цени включват тялото, доставка и стандартен монтаж." : "Choose Vivalux fixtures from the catalog below. Listed prices include the fixture, delivery and standard installation.", href: "#catalog", cta: lang === "bg" ? "Разгледай осветителните тела" : "Browse fixtures" },
+            ].map((item) => (
+              <article key={item.href} className={`rounded-2xl p-6 ${greenBorder}`}>
+                <h3 className="text-xl font-semibold">{item.title}</h3>
+                <p className={`mt-3 leading-relaxed ${mutedText}`}>{item.body}</p>
+                <Link href={item.href} className="mt-5 inline-flex rounded-xl bg-[#2d6b35] px-5 py-3 font-semibold text-white hover:bg-[#388644]">{item.cta}</Link>
+              </article>
+            ))}
+          </div>
+          <h2 className="mt-10 text-2xl font-semibold">{lang === "bg" ? "Какво монтираме" : "What we install"}</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {(lang === "bg" ? ["Полилеи и плафониери", "Аплици и стенни осветители", "LED луни и спотове", "LED ленти и декоративно осветление", "Релсови системи и LED панели", "Фасадно и градинско осветление"] : ["Chandeliers and ceiling lights", "Wall lights", "LED downlights and spots", "LED strips and decorative lighting", "Track systems and LED panels", "Facade and garden lighting"]).map((item) => (
+              <div key={item} className={`rounded-xl p-4 ${greenBorder}`}>{item}</div>
+            ))}
+          </div>
+          <div className={`mt-8 rounded-2xl p-6 ${greenBorder}`}>
+            <h2 className="text-xl font-semibold">{lang === "bg" ? "Как да получите цена за монтаж?" : "How to get an installation quote"}</h2>
+            <p className={`mt-3 ${mutedText}`}>{lang === "bg" ? "Изпратете ни снимка или модел на осветителното тяло, броя на телата, адреса на обекта и информация за наличните електрически изводи. При необходимост от нови изводи, окабеляване или нестандартно закрепване ще уточним отделна оферта." : "Send us a photo or model of the fixture, quantity, site address and information about existing electrical outlets. New wiring, outlets or non-standard mounting are quoted separately."}</p>
+            <Link href="/contacts" className="mt-5 inline-flex rounded-xl bg-[#2d6b35] px-5 py-3 font-semibold text-white hover:bg-[#388644]">{lang === "bg" ? "Свържи се с нас" : "Contact us"}</Link>
+          </div>
+          <h2 className="mt-10 text-2xl font-semibold">{lang === "bg" ? "Често задавани въпроси" : "Frequently asked questions"}</h2>
+          <div className="mt-4 space-y-3">
+            {(lang === "bg" ? [
+              ["Монтирате ли осветление, купено от друг магазин?", "Да. Можете да заявите само монтаж, без да купувате осветително тяло от нас."],
+              ["Какво включват цените в каталога?", "Осветителното тяло, доставката и стандартния монтаж. Допълнителните електромонтажни работи се уточняват отделно."],
+              ["Може ли да заявя монтаж само на едно тяло?", "Да. Изпратете ни модела и адреса, за да уточним цена и възможен час за посещение."]
+            ] : [
+              ["Can you install fixtures purchased elsewhere?", "Yes. You can request installation only."],
+              ["What do catalog prices include?", "The fixture, delivery and standard installation. Additional electrical work is quoted separately."],
+              ["Can I request installation of one fixture?", "Yes. Send the model and address so we can confirm pricing and availability."]
+            ]).map(([q,a]) => (
+              <details key={q} className={`rounded-xl p-4 ${greenBorder}`}><summary className="cursor-pointer font-semibold">{q}</summary><p className={`mt-3 ${mutedText}`}>{a}</p></details>
+            ))}
+          </div>
+        </section>
+
         <div className="mt-10">
           <h2 className="text-xl font-semibold">{content.whyTitle}</h2>
           <div className="mt-4 grid gap-6 md:grid-cols-2">
@@ -773,14 +816,14 @@ export default function LightingPage() {
 
                                   <div className={`mt-4 rounded-xl p-3 ${greenBorder}`}>
                                     <p className="text-sm font-semibold">
-                                      {content.priceFrom}{" "}
+                                      {p.priceOnRequest ? (lang === "bg" ? "По запитване" : "On request") : <>{content.priceFrom}{" "}
                                       {lang === "bg"
                                         ? p.priceEur.toLocaleString("bg-BG")
                                         : p.priceEur.toLocaleString("en-US")}{" "}
                                       € /{" "}
                                       {lang === "bg"
                                         ? p.unit?.bg ?? "бр."
-                                        : p.unit?.en ?? "pcs"}
+                                        : p.unit?.en ?? "pcs"}</>}
                                     </p>
                                     <p className={`text-xs ${mutedText}`}>
                                       {content.priceSub}
