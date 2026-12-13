@@ -35,6 +35,7 @@ type SocketType = "GU10" | "E27" | "E14" | "G13" | "Integrated LED";
 type Product = {
   id: string;
   img: string;
+  sourceUrl?: string;
 
   name: { bg: string; en: string };
   desc: { bg: string; en: string };
@@ -349,6 +350,7 @@ export default function LightingPage() {
       return {
         id: String(p.id),
         img: String(p.image ?? ""),
+        sourceUrl: p.sourceUrl,
 
         name: {
           bg: String(p.name ?? ""),
@@ -750,13 +752,20 @@ export default function LightingPage() {
                                   className={`rounded-2xl p-4 ${greenBorder}`}
                                 >
                                   <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-white p-3">
-                                    <Image
+                                    {p.sourceUrl ? (
+                                      <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer" className="absolute inset-0 flex items-center justify-center">
+                                        <span className="px-3 text-center text-sm text-gray-700 underline">{lang === "bg" ? "Виж оригинална снимка във Vivalux" : "View original photo at Vivalux"}</span>
+                                        <Image src={p.img} alt={name} fill unoptimized className="object-contain bg-white" sizes="(max-width: 1024px) 50vw, 25vw" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                                      </a>
+                                    ) : (
+                                      <Image
                                       src={p.img}
                                       alt={name}
                                       fill
                                       className="object-contain"
                                       sizes="(max-width: 1024px) 50vw, 25vw"
                                     />
+                                    )}
                                   </div>
 
                                   <div className="mt-3 flex flex-wrap gap-2">
