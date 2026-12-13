@@ -1643,7 +1643,7 @@ export const lightingProducts: LightingProduct[] = [
     "subcategory": "interiorWall",
     "price": 85,
     "currency": "EUR",
-    "image": "",
+    "image": "https://vivalux.bg/upload/product/photo/004817-00.jpg",
     "marketingText": "Черен аплик за модерни интериори.",
     "marketingTextEn": "Black wall light for modern interiors.",
     "power": 19
@@ -1656,7 +1656,7 @@ export const lightingProducts: LightingProduct[] = [
     "subcategory": "interiorWall",
     "price": 113,
     "currency": "EUR",
-    "image": "",
+    "image": "https://vivalux.bg/upload/product/photo/004818-00.jpg",
     "marketingText": "Изразителен декоративен акцент за стена.",
     "marketingTextEn": "Distinctive decorative wall accent.",
     "power": 22
@@ -1706,7 +1706,7 @@ export const lightingProducts: LightingProduct[] = [
     "subcategory": "interiorCeiling",
     "price": 46,
     "currency": "EUR",
-    "image": "",
+    "image": "https://vivalux.bg/upload/product/photo/004809-00.jpg",
     "marketingText": "Плафон с два ринга и влагозащита.",
     "marketingTextEn": "Twin-ring moisture-protected ceiling light.",
     "power": 18,
@@ -1778,7 +1778,7 @@ export const lightingProducts: LightingProduct[] = [
     "subcategory": "emergency",
     "price": 45,
     "currency": "EUR",
-    "image": "",
+    "image": "https://vivalux.bg/upload/product/photo/004031-00.jpg",
     "marketingText": "LED табела за обозначаване на евакуационни маршрути.",
     "marketingTextEn": "LED sign for identifying evacuation routes.",
     "power": 1.8
@@ -1791,7 +1791,7 @@ export const lightingProducts: LightingProduct[] = [
     "subcategory": "emergency",
     "price": 41,
     "currency": "EUR",
-    "image": "",
+    "image": "https://vivalux.bg/upload/product/photo/004033-00.jpg",
     "marketingText": "Аварийно осветително тяло с акумулаторна батерия.",
     "marketingTextEn": "Emergency lighting fixture with rechargeable battery.",
     "power": 5
@@ -1804,7 +1804,7 @@ export const lightingProducts: LightingProduct[] = [
     "subcategory": "track",
     "price": 44,
     "currency": "EUR",
-    "image": "",
+    "image": "https://vivalux.bg/upload/product/photo/004538-00.jpg",
     "marketingText": "Бял спот за съвместима релсова система.",
     "marketingTextEn": "White spotlight for a compatible track system.",
     "socket": "GU10"
@@ -1817,7 +1817,7 @@ export const lightingProducts: LightingProduct[] = [
     "subcategory": "track",
     "price": 53,
     "currency": "EUR",
-    "image": "",
+    "image": "https://vivalux.bg/upload/product/photo/004398-00.jpg",
     "marketingText": "Черен висящ осветител за съвместима релса.",
     "marketingTextEn": "Black pendant fixture for a compatible track.",
     "socket": "GU10"
