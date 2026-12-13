@@ -1462,7 +1462,7 @@ export const lightingProducts: LightingProduct[] = [
     "voltage": "230V",
     "ip": "IP20",
     "price": 24,
-    "image": "https://shop.vivalux.bg/cache/public/image-product-small-b4f61a95-003953-01.jpg",
+    "image": "https://shop.vivalux.bg/cache/public/image-product-ebd83e47-003953-00.jpg",
     "marketingText": "Компактна луна с топла светлина за уютно осветление на жилищни помещения.",
     "marketingTextEn": "Compact warm-white downlight for welcoming residential spaces.",
     "currency": "EUR"
@@ -1478,7 +1478,7 @@ export const lightingProducts: LightingProduct[] = [
     "voltage": "230V",
     "ip": "IP54",
     "price": 25,
-    "image": "https://shop.vivalux.bg/cache/public/image-product-small-10247e61-004758-01.jpg",
+    "image": "https://shop.vivalux.bg/cache/public/image-product-ec268b9c-004758-00.jpg",
     "marketingText": "Луна за вграждане с избираема цветна температура и защита IP54.",
     "marketingTextEn": "Recessed downlight with selectable colour temperature and IP54 protection.",
     "currency": "EUR"
@@ -1498,7 +1498,7 @@ export const lightingProducts: LightingProduct[] = [
     "voltage": "230V",
     "ip": "IP20",
     "price": 124,
-    "image": "https://shop.vivalux.bg/cache/public/image-product-small-a7ed0d1e-004610-01.jpg",
+    "image": "https://shop.vivalux.bg/cache/public/image-product-edda0e6d-004610-00.jpg",
     "marketingText": "Декоративна черна плафониера с избор на цветна температура за съвременен интериор.",
     "marketingTextEn": "Decorative black ceiling light with selectable colour temperature for contemporary interiors.",
     "currency": "EUR"
@@ -1514,7 +1514,7 @@ export const lightingProducts: LightingProduct[] = [
     "voltage": "230V",
     "ip": "IP65",
     "price": 51,
-    "image": "https://shop.vivalux.bg/cache/public/image-product-small-ea7d8584-005149-01.jpg",
+    "image": "https://shop.vivalux.bg/cache/public/image-product-1003b2be-005149-00.jpg",
     "marketingText": "Бял фасаден аплик с неутрална светлина и защита IP65 за външни пространства.",
     "marketingTextEn": "White outdoor wall light with neutral light and IP65 protection.",
     "currency": "EUR"
@@ -1530,7 +1530,7 @@ export const lightingProducts: LightingProduct[] = [
     "ip": "IP20",
     "voltage": "230V",
     "price": 58,
-    "image": "https://shop.vivalux.bg/cache/public/image-product-small-94979386-003428-01.jpg",
+    "image": "https://shop.vivalux.bg/cache/public/image-product-0e6a9b93-003428-00.jpg",
     "marketingText": "Квадратен панел 595 × 595 mm с равномерна неутрална светлина за офиси и окачени тавани.",
     "marketingTextEn": "Square 595 × 595 mm panel with even neutral light for offices and suspended ceilings.",
     "currency": "EUR"
@@ -1546,7 +1546,7 @@ export const lightingProducts: LightingProduct[] = [
     "ip": "IP54",
     "voltage": "230V",
     "price": 60,
-    "image": "https://shop.vivalux.bg/cache/public/image-product-small-1ffe32fe-004698-01.jpg",
+    "image": "https://shop.vivalux.bg/cache/public/image-product-32b12ae2-004698-00.jpg",
     "marketingText": "Бял алуминиев аплик с декоративно фасадно осветление и защита IP54.",
     "marketingTextEn": "White aluminium wall light for decorative facade lighting with IP54 protection.",
     "currency": "EUR"
