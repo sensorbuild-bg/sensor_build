@@ -35,7 +35,6 @@ type SocketType = "GU10" | "E27" | "E14" | "G13" | "Integrated LED";
 type Product = {
   id: string;
   img: string;
-  sourceUrl?: string;
 
   name: { bg: string; en: string };
   desc: { bg: string; en: string };
@@ -350,7 +349,6 @@ export default function LightingPage() {
       return {
         id: String(p.id),
         img: String(p.image ?? ""),
-        sourceUrl: p.sourceUrl,
 
         name: {
           bg: String(p.name ?? ""),
@@ -549,7 +547,7 @@ export default function LightingPage() {
           </div>
           <section id="installation-prices" className="mt-10 scroll-mt-32" aria-labelledby="installation-prices-title">
             <h2 id="installation-prices-title" className="text-2xl font-semibold md:text-3xl">{lang === "bg" ? "Ценоразпис за монтаж на осветителни тела" : "Lighting installation prices"}</h2>
-            <p className={`mt-3 ${mutedText}`}>{lang === "bg" ? "Цени за труд, без осветителни тела." : "Labour only, excluding fixtures."}</p>
+            <p className={`mt-3 ${mutedText}`}>{lang === "bg" ? "Цени за труд с ДДС, без осветителни тела." : "Labour including VAT, excluding fixtures."}</p>
             <div className={`mt-5 overflow-hidden rounded-2xl ${greenBorder}`}>
               <table className="w-full text-left text-sm sm:text-base">
                 <thead className={lang === "bg" ? "bg-white/5" : "bg-gray-50"}>
@@ -557,14 +555,14 @@ export default function LightingPage() {
                 </thead>
                 <tbody>
                   {[
-                    ["LED луничка", "LED downlight", 10],
-                    ["Единичен спот", "Single spotlight", 15],
-                    ["Аплик", "Wall light", 20],
-                    ["Стандартна плафониера", "Standard ceiling light", 25],
-                    ["Стандартен полилей", "Standard chandelier", 30],
-                    ["Декоративен полилей", "Decorative chandelier", 40],
-                    ["Сложно осветително тяло", "Complex lighting fixture", 50],
-                    ["LED лента", "LED strip", 8],
+                    ["LED луничка", "LED downlight", 12],
+                    ["Единичен спот", "Single spotlight", 18],
+                    ["Аплик", "Wall light", 24],
+                    ["Стандартна плафониера", "Standard ceiling light", 30],
+                    ["Стандартен полилей", "Standard chandelier", 36],
+                    ["Декоративен полилей", "Decorative chandelier", 48],
+                    ["Сложно осветително тяло", "Complex lighting fixture", 60],
+                    ["LED лента", "LED strip", 10],
                     ["Релсово осветление", "Track lighting", null],
                     ["Цялостно осветление на жилище", "Whole-home lighting", null],
                   ].map(([bg, en, price], i) => (
@@ -752,20 +750,16 @@ export default function LightingPage() {
                                   className={`rounded-2xl p-4 ${greenBorder}`}
                                 >
                                   <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-white p-3">
-                                    {p.sourceUrl ? (
-                                      <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer" className="absolute inset-0 flex items-center justify-center">
-                                        <span className="px-3 text-center text-sm text-gray-700 underline">{lang === "bg" ? "Виж оригинална снимка във Vivalux" : "View original photo at Vivalux"}</span>
-                                        <Image src={p.img} alt={name} fill unoptimized className="object-contain bg-white" sizes="(max-width: 1024px) 50vw, 25vw" onError={(e) => { e.currentTarget.style.display = "none"; }} />
-                                      </a>
-                                    ) : (
-                                      <Image
+                                    {p.img.startsWith("https://") && <span className="absolute inset-0 flex items-center justify-center px-3 text-center text-sm text-gray-600">{lang === "bg" ? "Снимката временно не е налична" : "Photo temporarily unavailable"}</span>}
+                                    <Image
                                       src={p.img}
                                       alt={name}
                                       fill
-                                      className="object-contain"
+                                      unoptimized={p.img.startsWith("https://")}
+                                      className="object-contain bg-white"
                                       sizes="(max-width: 1024px) 50vw, 25vw"
+                                      onError={(e) => { if (p.img.startsWith("https://")) e.currentTarget.style.display = "none"; }}
                                     />
-                                    )}
                                   </div>
 
                                   <div className="mt-3 flex flex-wrap gap-2">
