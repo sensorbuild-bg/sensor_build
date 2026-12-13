@@ -750,16 +750,14 @@ export default function LightingPage() {
                                   className={`rounded-2xl p-4 ${greenBorder}`}
                                 >
                                   <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-white p-3">
-                                    {p.img.startsWith("https://") && <span className="absolute inset-0 flex items-center justify-center px-3 text-center text-sm text-gray-600">{lang === "bg" ? "Снимката временно не е налична" : "Photo temporarily unavailable"}</span>}
-                                    <Image
-                                      src={p.img}
-                                      alt={name}
-                                      fill
-                                      unoptimized={p.img.startsWith("https://")}
-                                      className="object-contain bg-white"
-                                      sizes="(max-width: 1024px) 50vw, 25vw"
-                                      onError={(e) => { if (p.img.startsWith("https://")) e.currentTarget.style.display = "none"; }}
-                                    />
+                                    {!p.img ? (
+                                      <span className="absolute inset-0 flex items-center justify-center px-3 text-center text-sm text-gray-600">{lang === "bg" ? "Снимката предстои" : "Photo pending"}</span>
+                                    ) : (
+                                      <>
+                                        {p.img.startsWith("https://") && <span className="absolute inset-0 flex items-center justify-center px-3 text-center text-sm text-gray-600">{lang === "bg" ? "Снимката временно не е налична" : "Photo temporarily unavailable"}</span>}
+                                        <Image src={p.img} alt={name} fill unoptimized={p.img.startsWith("https://")} className="object-contain bg-white" sizes="(max-width: 1024px) 50vw, 25vw" onError={(e) => { if (p.img.startsWith("https://")) e.currentTarget.style.display = "none"; }} />
+                                      </>
+                                    )}
                                   </div>
 
                                   <div className="mt-3 flex flex-wrap gap-2">
