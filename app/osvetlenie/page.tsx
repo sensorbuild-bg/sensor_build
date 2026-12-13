@@ -569,6 +569,42 @@ export default function LightingPage() {
               <div key={item} className={`rounded-xl p-4 ${greenBorder}`}>{item}</div>
             ))}
           </div>
+          <section id="installation-prices" className="mt-10 scroll-mt-32" aria-labelledby="installation-prices-title">
+            <h2 id="installation-prices-title" className="text-2xl font-semibold md:text-3xl">{lang === "bg" ? "Ценоразпис за монтаж на осветителни тела" : "Lighting installation prices"}</h2>
+            <p className={`mt-3 ${mutedText}`}>{lang === "bg" ? "Ориентировъчни цени за труд при самостоятелен монтаж, без стойността на осветителните тела." : "Indicative labour prices for installation only, excluding the cost of fixtures."}</p>
+            <div className={`mt-5 overflow-hidden rounded-2xl ${greenBorder}`}>
+              <table className="w-full text-left text-sm sm:text-base">
+                <thead className={lang === "bg" ? "bg-white/5" : "bg-gray-50"}>
+                  <tr><th scope="col" className="px-4 py-4 sm:px-6">{lang === "bg" ? "Вид монтаж" : "Installation type"}</th><th scope="col" className="px-4 py-4 text-right sm:px-6">{lang === "bg" ? "Цена за труд" : "Labour price"}</th></tr>
+                </thead>
+                <tbody>
+                  {[
+                    ["LED луничка", "LED downlight", 10],
+                    ["Единичен спот", "Single spotlight", 15],
+                    ["Аплик", "Wall light", 20],
+                    ["Стандартна плафониера", "Standard ceiling light", 25],
+                    ["Стандартен полилей", "Standard chandelier", 30],
+                    ["Декоративен полилей", "Decorative chandelier", 40],
+                    ["Сложно осветително тяло", "Complex lighting fixture", 50],
+                    ["LED лента", "LED strip", 8],
+                    ["Релсово осветление", "Track lighting", null],
+                    ["Цялостно осветление на жилище", "Whole-home lighting", null],
+                  ].map(([bg, en, price], i) => (
+                    <tr key={String(bg)} className={lang === "bg" ? "border-t border-white/10" : "border-t border-gray-200"}>
+                      <td className="px-4 py-3 sm:px-6">{lang === "bg" ? bg : en}</td>
+                      <td className="px-4 py-3 text-right font-semibold sm:px-6">{price === null ? (lang === "bg" ? "По оферта" : "On request") : `${lang === "bg" ? "от" : "from"} ${price} €/${i === 7 ? (lang === "bg" ? "л.м." : "m") : (lang === "bg" ? "бр." : "pc")}`}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className={`mt-5 rounded-2xl p-6 ${greenBorder}`}>
+              <h3 className="text-xl font-semibold">{lang === "bg" ? "Условия за монтаж" : "Installation terms"}</h3>
+              <p className="mt-3 font-semibold">{lang === "bg" ? "При единични и малки монтажни дейности се начислява такса за посещение в размер на 30 €." : "A €30 call-out fee applies to single-fixture and small installation jobs."}</p>
+              <p className="mt-3">{lang === "bg" ? "При монтаж на по-голям брой осветителни тела в рамките на едно посещение не се начислява допълнителна такса за посещение." : "For installations involving a larger number of fixtures during one visit, no additional call-out fee applies."}</p>
+              <p className={`mt-3 ${mutedText}`}>{lang === "bg" ? "Крайната цена се определя индивидуално според броя и вида на осветителните тела, сложността на монтажа и условията на обекта. За продуктите от нашия каталог обявените пакетни цени включват доставка и стандартен монтаж." : "The final price depends on the number and type of fixtures, installation complexity and site conditions. Our catalogue package prices include delivery and standard installation."}</p>
+            </div>
+          </section>
           <div className={`mt-8 rounded-2xl p-6 ${greenBorder}`}>
             <h2 className="text-xl font-semibold">{lang === "bg" ? "Как да получите цена за монтаж?" : "How to get an installation quote"}</h2>
             <p className={`mt-3 ${mutedText}`}>{lang === "bg" ? "Изпратете ни снимка или модел на осветителното тяло, броя на телата, адреса на обекта и информация за наличните електрически изводи. При необходимост от нови изводи, окабеляване или нестандартно закрепване ще уточним отделна оферта." : "Send us a photo or model of the fixture, quantity, site address and information about existing electrical outlets. New wiring, outlets or non-standard mounting are quoted separately."}</p>
