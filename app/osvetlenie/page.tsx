@@ -136,21 +136,6 @@ function TogglePill({
   );
 }
 
-function CardShell({
-  children,
-  lang,
-}: {
-  children: React.ReactNode;
-  lang: "bg" | "en";
-}) {
-  const cls =
-    lang === "bg"
-      ? "border-2 border-[#2d6b35] bg-transparent"
-      : "border border-[#2d6b35] bg-white";
-
-  return <div className={`rounded-2xl p-4 ${cls}`}>{children}</div>;
-}
-
 export default function LightingPage() {
   const router = useRouter();
   const { lang } = useLanguage();
@@ -162,7 +147,7 @@ export default function LightingPage() {
           kicker: "SENSOR BUILD • ОСВЕТЛЕНИЕ",
           h1: "Монтаж на осветителни тела в София",
           lead:
-            "Монтираме осветителни тела, закупени от вас, или доставяме и монтираме модели Vivalux. От единичен полилей до цялостно осветление на жилища, офиси и общи части в София и региона.",
+            "Монтаж на ваши осветителни тела или доставка и монтаж на Vivalux. София и региона.",
           sectionTitle: "Каталог осветители",
           note:
             "Посочените цени включват осветителното тяло, доставка и стандартен монтаж.",
@@ -235,7 +220,7 @@ export default function LightingPage() {
           kicker: "SENSOR BUILD • LIGHTING",
           h1: "Lighting installation in Sofia",
           lead:
-            "We install fixtures you already own or supply and install Vivalux lighting, from a single chandelier to lighting for homes, offices and common areas in Sofia and nearby towns.",
+            "Installation of your fixtures or Vivalux supply and installation. Sofia and surrounding areas.",
           sectionTitle: "Lighting catalog",
           note:
             "Prices include the fixture, delivery and standard installation.",
@@ -549,29 +534,20 @@ export default function LightingPage() {
     </div>
   </div>
 </div>
-        <section id="installation" className="mt-10 scroll-mt-32">
-          <h2 className="text-2xl font-semibold md:text-3xl">{lang === "bg" ? "Изберете как да ви помогнем" : "Choose how we can help"}</h2>
-          <div className="mt-5 grid gap-5 md:grid-cols-2">
-            {[
-              { title: lang === "bg" ? "Само монтаж" : "Installation only", body: lang === "bg" ? "Вече имате осветителни тела? Монтираме полилеи, плафони, аплици, LED луни, спотове и други тела независимо от марката. Цената се уточнява според броя, вида и условията на монтаж." : "Already have fixtures? We install chandeliers, ceiling lights, wall lights, downlights and spots regardless of brand. Pricing depends on quantity, type and site conditions.", href: "/contacts", cta: lang === "bg" ? "Поискай оферта за монтаж" : "Request installation quote" },
-              { title: lang === "bg" ? "Доставка и монтаж" : "Supply and installation", body: lang === "bg" ? "Изберете осветление Vivalux от каталога по-долу. Посочените цени включват тялото, доставка и стандартен монтаж." : "Choose Vivalux fixtures from the catalog below. Listed prices include the fixture, delivery and standard installation.", href: "#catalog", cta: lang === "bg" ? "Разгледай осветителните тела" : "Browse fixtures" },
-            ].map((item) => (
-              <article key={item.href} className={`rounded-2xl p-6 ${greenBorder}`}>
-                <h3 className="text-xl font-semibold">{item.title}</h3>
-                <p className={`mt-3 leading-relaxed ${mutedText}`}>{item.body}</p>
-                <Link href={item.href} className="mt-5 inline-flex rounded-xl bg-[#2d6b35] px-5 py-3 font-semibold text-white hover:bg-[#388644]">{item.cta}</Link>
-              </article>
-            ))}
-          </div>
-          <h2 className="mt-10 text-2xl font-semibold">{lang === "bg" ? "Какво монтираме" : "What we install"}</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {(lang === "bg" ? ["Полилеи и плафониери", "Аплици и стенни осветители", "LED луни и спотове", "LED ленти и декоративно осветление", "Релсови системи и LED панели", "Фасадно и градинско осветление"] : ["Chandeliers and ceiling lights", "Wall lights", "LED downlights and spots", "LED strips and decorative lighting", "Track systems and LED panels", "Facade and garden lighting"]).map((item) => (
-              <div key={item} className={`rounded-xl p-4 ${greenBorder}`}>{item}</div>
-            ))}
+        <section id="installation" className="mt-8 scroll-mt-32">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <a href="#installation-prices" className={`rounded-2xl p-5 transition hover:border-[#62b946] ${greenBorder}`}>
+              <h2 className="text-xl font-semibold">{lang === "bg" ? "Само монтаж" : "Installation only"}</h2>
+              <p className={`mt-1 text-sm ${mutedText}`}>{lang === "bg" ? "Ваши осветителни тела • Виж цени ↓" : "Your own fixtures • View prices ↓"}</p>
+            </a>
+            <a href="#catalog" className={`rounded-2xl p-5 transition hover:border-[#62b946] ${greenBorder}`}>
+              <h2 className="text-xl font-semibold">{lang === "bg" ? "Доставка и монтаж" : "Supply & installation"}</h2>
+              <p className={`mt-1 text-sm ${mutedText}`}>{lang === "bg" ? "Осветление Vivalux • Виж каталог ↓" : "Vivalux lighting • Browse catalogue ↓"}</p>
+            </a>
           </div>
           <section id="installation-prices" className="mt-10 scroll-mt-32" aria-labelledby="installation-prices-title">
             <h2 id="installation-prices-title" className="text-2xl font-semibold md:text-3xl">{lang === "bg" ? "Ценоразпис за монтаж на осветителни тела" : "Lighting installation prices"}</h2>
-            <p className={`mt-3 ${mutedText}`}>{lang === "bg" ? "Ориентировъчни цени за труд при самостоятелен монтаж, без стойността на осветителните тела." : "Indicative labour prices for installation only, excluding the cost of fixtures."}</p>
+            <p className={`mt-3 ${mutedText}`}>{lang === "bg" ? "Цени за труд, без осветителни тела." : "Labour only, excluding fixtures."}</p>
             <div className={`mt-5 overflow-hidden rounded-2xl ${greenBorder}`}>
               <table className="w-full text-left text-sm sm:text-base">
                 <thead className={lang === "bg" ? "bg-white/5" : "bg-gray-50"}>
@@ -598,52 +574,13 @@ export default function LightingPage() {
                 </tbody>
               </table>
             </div>
-            <div className={`mt-5 rounded-2xl p-6 ${greenBorder}`}>
-              <h3 className="text-xl font-semibold">{lang === "bg" ? "Условия за монтаж" : "Installation terms"}</h3>
-              <p className="mt-3 font-semibold">{lang === "bg" ? "При единични и малки монтажни дейности се начислява такса за посещение в размер на 30 €." : "A €30 call-out fee applies to single-fixture and small installation jobs."}</p>
-              <p className="mt-3">{lang === "bg" ? "При монтаж на по-голям брой осветителни тела в рамките на едно посещение не се начислява допълнителна такса за посещение." : "For installations involving a larger number of fixtures during one visit, no additional call-out fee applies."}</p>
-              <p className={`mt-3 ${mutedText}`}>{lang === "bg" ? "Крайната цена се определя индивидуално според броя и вида на осветителните тела, сложността на монтажа и условията на обекта. За продуктите от нашия каталог обявените пакетни цени включват доставка и стандартен монтаж." : "The final price depends on the number and type of fixtures, installation complexity and site conditions. Our catalogue package prices include delivery and standard installation."}</p>
+            
+            <div className="mt-4 flex flex-wrap items-center gap-4">
+              <Link href="/contacts" className="inline-flex rounded-xl bg-[#2d6b35] px-5 py-3 font-semibold text-white hover:bg-[#388644]">{lang === "bg" ? "Заяви монтаж" : "Request installation"}</Link>
+              <a href="#installation-terms" className="text-sm underline underline-offset-4">{lang === "bg" ? "Условия и такса за посещение" : "Terms and call-out fee"}</a>
             </div>
           </section>
-          <div className={`mt-8 rounded-2xl p-6 ${greenBorder}`}>
-            <h2 className="text-xl font-semibold">{lang === "bg" ? "Как да получите цена за монтаж?" : "How to get an installation quote"}</h2>
-            <p className={`mt-3 ${mutedText}`}>{lang === "bg" ? "Изпратете ни снимка или модел на осветителното тяло, броя на телата, адреса на обекта и информация за наличните електрически изводи. При необходимост от нови изводи, окабеляване или нестандартно закрепване ще уточним отделна оферта." : "Send us a photo or model of the fixture, quantity, site address and information about existing electrical outlets. New wiring, outlets or non-standard mounting are quoted separately."}</p>
-            <Link href="/contacts" className="mt-5 inline-flex rounded-xl bg-[#2d6b35] px-5 py-3 font-semibold text-white hover:bg-[#388644]">{lang === "bg" ? "Свържи се с нас" : "Contact us"}</Link>
-          </div>
-          <h2 className="mt-10 text-2xl font-semibold">{lang === "bg" ? "Често задавани въпроси" : "Frequently asked questions"}</h2>
-          <div className="mt-4 space-y-3">
-            {(lang === "bg" ? [
-              ["Монтирате ли осветление, купено от друг магазин?", "Да. Можете да заявите само монтаж, без да купувате осветително тяло от нас."],
-              ["Какво включват цените в каталога?", "Осветителното тяло, доставката и стандартния монтаж. Допълнителните електромонтажни работи се уточняват отделно."],
-              ["Може ли да заявя монтаж само на едно тяло?", "Да. Изпратете ни модела и адреса, за да уточним цена и възможен час за посещение."]
-            ] : [
-              ["Can you install fixtures purchased elsewhere?", "Yes. You can request installation only."],
-              ["What do catalog prices include?", "The fixture, delivery and standard installation. Additional electrical work is quoted separately."],
-              ["Can I request installation of one fixture?", "Yes. Send the model and address so we can confirm pricing and availability."]
-            ]).map(([q,a]) => (
-              <details key={q} className={`rounded-xl p-4 ${greenBorder}`}><summary className="cursor-pointer font-semibold">{q}</summary><p className={`mt-3 ${mutedText}`}>{a}</p></details>
-            ))}
-          </div>
         </section>
-
-        <div className="mt-10">
-          <h2 className="text-xl font-semibold">{content.whyTitle}</h2>
-          <div className="mt-4 grid gap-6 md:grid-cols-2">
-            <CardShell lang={lang}>
-              <h3 className="text-base font-semibold">
-                {content.whyFlickerTitle}
-              </h3>
-              <p className={`mt-2 text-sm ${mutedText}`}>
-                {content.whyFlickerText}
-              </p>
-            </CardShell>
-
-            <CardShell lang={lang}>
-              <h3 className="text-base font-semibold">{content.whyRaTitle}</h3>
-              <p className={`mt-2 text-sm ${mutedText}`}>{content.whyRaText}</p>
-            </CardShell>
-          </div>
-        </div>
 
         <section id="catalog" className="mt-12">
           <h2 className="text-xl font-semibold">{content.sectionTitle}</h2>
@@ -888,6 +825,30 @@ export default function LightingPage() {
               );
             })}
           </div>
+        </section>
+
+        <section className="mt-12">
+          <div id="installation-terms" className={`scroll-mt-32 rounded-2xl p-5 ${greenBorder}`}>
+              <h3 className="text-xl font-semibold">{lang === "bg" ? "Условия за монтаж" : "Installation terms"}</h3>
+              <p className="mt-3 font-semibold">{lang === "bg" ? "Единични и малки монтажи: такса за посещение 30 €." : "A €30 call-out fee applies to single-fixture and small installation jobs."}</p>
+              <p className="mt-3">{lang === "bg" ? "При монтаж на повече осветителни тела в едно посещение таксата отпада." : "For installations involving a larger number of fixtures during one visit, no additional call-out fee applies."}</p>
+              <p className={`mt-3 ${mutedText}`}>{lang === "bg" ? "Крайната цена зависи от броя, вида и сложността на монтажа. Каталожните цени включват доставка и стандартен монтаж." : "The final price depends on the number and type of fixtures, installation complexity and site conditions. Our catalogue package prices include delivery and standard installation."}</p>
+            </div>
+          <h2 className="mt-10 text-2xl font-semibold">{lang === "bg" ? "Често задавани въпроси" : "Frequently asked questions"}</h2>
+          <div className="mt-4 space-y-3">
+            {(lang === "bg" ? [
+              ["Монтирате ли осветление, купено от друг магазин?", "Да, монтираме и закупени от вас тела."],
+              ["Какво включват цените в каталога?", "Тяло, доставка и стандартен монтаж. Допълнителните електроработи са по оферта."],
+              ["Може ли да заявя монтаж само на едно тяло?", "Да. Изпратете модел, брой тела и адрес."]
+            ] : [
+              ["Can you install fixtures purchased elsewhere?", "Yes. You can request installation only."],
+              ["What do catalog prices include?", "The fixture, delivery and standard installation. Additional electrical work is quoted separately."],
+              ["Can I request installation of one fixture?", "Yes. Send the model and address so we can confirm pricing and availability."]
+            ]).map(([q,a]) => (
+              <details key={q} className={`rounded-xl p-4 ${greenBorder}`}><summary className="cursor-pointer font-semibold">{q}</summary><p className={`mt-3 ${mutedText}`}>{a}</p></details>
+            ))}
+          </div>
+          <Link href="/contacts" className="mt-6 inline-flex rounded-xl bg-[#2d6b35] px-5 py-3 font-semibold text-white hover:bg-[#388644]">{lang === "bg" ? "Заяви монтаж" : "Request installation"}</Link>
         </section>
       </section>
     </main>
