@@ -8,6 +8,7 @@ export type LightingCategory =
   | "commonAreas";
 
 export type LightingSubcategory =
+  | "panels"
   | "downlights"
   | "interiorCeiling"
   | "interiorWall"
@@ -70,7 +71,7 @@ export type LightingProduct = {
   
   // Image in /public
   image: string;
-  sourceUrl?: string;
+
 };
 
 
@@ -1460,9 +1461,10 @@ export const lightingProducts: LightingProduct[] = [
     "cct": "3000K",
     "voltage": "230V",
     "ip": "IP20",
-    "price": 20,
+    "price": 24,
     "image": "https://shop.vivalux.bg/cache/public/image-product-small-b4f61a95-003953-01.jpg",
-    "sourceUrl": "https://shop.vivalux.bg/bg/product/viv003953",
+    "marketingText": "Компактна луна с топла светлина за уютно осветление на жилищни помещения.",
+    "marketingTextEn": "Compact warm-white downlight for welcoming residential spaces.",
     "currency": "EUR"
   },
   {
@@ -1475,9 +1477,10 @@ export const lightingProducts: LightingProduct[] = [
     "cct": "CCT",
     "voltage": "230V",
     "ip": "IP54",
-    "price": 21,
+    "price": 25,
     "image": "https://shop.vivalux.bg/cache/public/image-product-small-10247e61-004758-01.jpg",
-    "sourceUrl": "https://shop.vivalux.bg/bg/product/viv004758",
+    "marketingText": "Луна за вграждане с избираема цветна температура и защита IP54.",
+    "marketingTextEn": "Recessed downlight with selectable colour temperature and IP54 protection.",
     "currency": "EUR"
   },
   {
@@ -1494,9 +1497,10 @@ export const lightingProducts: LightingProduct[] = [
     ],
     "voltage": "230V",
     "ip": "IP20",
-    "price": 115,
+    "price": 124,
     "image": "https://shop.vivalux.bg/cache/public/image-product-small-a7ed0d1e-004610-01.jpg",
-    "sourceUrl": "https://shop.vivalux.bg/bg/product/viv004610",
+    "marketingText": "Декоративна черна плафониера с избор на цветна температура за съвременен интериор.",
+    "marketingTextEn": "Decorative black ceiling light with selectable colour temperature for contemporary interiors.",
     "currency": "EUR"
   },
   {
@@ -1509,9 +1513,42 @@ export const lightingProducts: LightingProduct[] = [
     "cct": "4000K",
     "voltage": "230V",
     "ip": "IP65",
-    "price": 45,
+    "price": 51,
     "image": "https://shop.vivalux.bg/cache/public/image-product-small-ea7d8584-005149-01.jpg",
-    "sourceUrl": "https://shop.vivalux.bg/bg/product/viv005149",
+    "marketingText": "Бял фасаден аплик с неутрална светлина и защита IP65 за външни пространства.",
+    "marketingTextEn": "White outdoor wall light with neutral light and IP65 protection.",
+    "currency": "EUR"
+  },
+  {
+    "id": "vivalux-viv003428",
+    "name": "LED панел GRANDO LED · 40W · 3200lm · 4000K",
+    "nameEn": "GRANDO LED panel · 40W · 3200lm · 4000K",
+    "category": "interior",
+    "subcategory": "panels",
+    "power": 40,
+    "cct": "4000K",
+    "ip": "IP20",
+    "voltage": "230V",
+    "price": 58,
+    "image": "https://shop.vivalux.bg/cache/public/image-product-small-94979386-003428-01.jpg",
+    "marketingText": "Квадратен панел 595 × 595 mm с равномерна неутрална светлина за офиси и окачени тавани.",
+    "marketingTextEn": "Square 595 × 595 mm panel with even neutral light for offices and suspended ceilings.",
+    "currency": "EUR"
+  },
+  {
+    "id": "vivalux-viv004698",
+    "name": "Фасаден аплик APOLLO LED · 2×5W · бял · 4000K",
+    "nameEn": "APOLLO LED outdoor wall light · 2×5W · white · 4000K",
+    "category": "exterior",
+    "subcategory": "exteriorWall",
+    "power": 10,
+    "cct": "4000K",
+    "ip": "IP54",
+    "voltage": "230V",
+    "price": 60,
+    "image": "https://shop.vivalux.bg/cache/public/image-product-small-1ffe32fe-004698-01.jpg",
+    "marketingText": "Бял алуминиев аплик с декоративно фасадно осветление и защита IP54.",
+    "marketingTextEn": "White aluminium wall light for decorative facade lighting with IP54 protection.",
     "currency": "EUR"
   },
 ];
