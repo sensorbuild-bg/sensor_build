@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { projectIds, projectSeo } from '@/lib/projectSeo';
 import { bathroomProjects } from '@/lib/bathroomProjects';
 import { indexedServiceSlugs } from '@/lib/serviceSeo';
+import { lightingProducts } from '@/lib/lightingProducts';
 import { translations } from '@/lib/translations';
 
 const baseUrl = 'https://www.sensorbuild.bg';
@@ -55,7 +56,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/osvetlenie`,
-      images: [`${baseUrl}/images/lighting/hero-1.jpg`],
+      images: [...new Set([`${baseUrl}/images/lighting/hero-1.jpg`, ...lightingProducts.filter((product) => product.image.startsWith("/")).map((product) => `${baseUrl}${product.image}`)])],
     },
     {
       url: `${baseUrl}/how-we-work`,
