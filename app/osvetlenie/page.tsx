@@ -3,10 +3,11 @@
 import { lightingProducts } from "@/lib/lightingProducts";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { translations } from "@/lib/translations";
+import { business } from "@/lib/business";
+import { trackEvent } from "@/lib/analytics";
+import { ArrowDown, ChevronDown, Mail, Phone, SlidersHorizontal } from "lucide-react";
 
 type Category =
   | "interior"
@@ -29,7 +30,9 @@ type Subcategory =
   | "garden"
   | "exteriorLedStrips"
   | "commonCeiling"
-  | "commonWall";
+  | "commonWall"
+  | "industrial"
+  | "emergency";
 
 type SocketType = "GU10" | "E27" | "E14" | "G13" | "Integrated LED";
 type Product = {
@@ -57,12 +60,6 @@ type Product = {
   powerW?: number;
   cct?: string;
 };
-
-const heroImages = [
-  "/images/lighting/hero-1.jpg",
-  "/images/lighting/hero-2.jpg",
-  "/images/lighting/hero-3.jpg",
-];
 
 function parseIp(ip?: string): number | null {
   if (!ip) return null;
@@ -137,9 +134,7 @@ function TogglePill({
 }
 
 export default function LightingPage() {
-  const router = useRouter();
   const { lang } = useLanguage();
-  const _t = translations[lang];
 
   const content =
     lang === "bg"
@@ -148,10 +143,10 @@ export default function LightingPage() {
           h1: "Монтаж на осветителни тела в София",
           lead:
             "Монтаж на ваши осветителни тела или доставка и монтаж на Vivalux. София и региона.",
-          sectionTitle: "Каталог осветители",
+          sectionTitle: "Осветители Vivalux с доставка и монтаж",
           note:
             "Посочените цени включват осветителното тяло, доставка и стандартен монтаж.",
-          cta: "Запитване",
+          cta: "Запитване за монтаж",
 
           heroCta1: "Разгледай каталога",
           heroCta2: "Заяви монтаж",
@@ -195,7 +190,7 @@ export default function LightingPage() {
             interiorWall: "Аплици",
             interiorCeiling: "Плафониери",
             interiorDecorative: "Декоративно осветление",
-            downlights: "LED луни",
+            downlights: "LED лунички",
             panels: "LED панели",
             track: "Релсови системи",
             chandeliers: "LED полилеи",
@@ -221,10 +216,10 @@ export default function LightingPage() {
           h1: "Lighting installation in Sofia",
           lead:
             "Installation of your fixtures or Vivalux supply and installation. Sofia and surrounding areas.",
-          sectionTitle: "Lighting catalog",
+          sectionTitle: "Vivalux lighting with supply & installation",
           note:
             "Prices include the fixture, delivery and standard installation.",
-          cta: "Request",
+          cta: "Request installation",
 
           heroCta1: "View catalog",
           heroCta2: "Request installation",
@@ -290,14 +285,6 @@ export default function LightingPage() {
             "Installation of chandeliers, ceiling lights, wall lights and LED lighting in Sofia. Your fixtures or Vivalux supply and installation.",
         };
 
-  useEffect(() => {
-    document.title = content.metaTitle;
-    const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute("content", content.metaDesc);
-  }, [content.metaTitle, content.metaDesc]);
-
-  const [heroIndex, setHeroIndex] = useState(0);
-
   const [onlyFlicker, setOnlyFlicker] = useState(false);
   const [onlyRa, setOnlyRa] = useState(false);
   const [onlyIp, setOnlyIp] = useState(false);
@@ -309,8 +296,7 @@ export default function LightingPage() {
   const [ipMin, setIpMin] = useState<number | "all">("all");
 
   const importedProducts: Product[] = useMemo(() => {
-    return lightingProducts.map((p: any) => {
-      const isChandelier = p.type === "chandelier";
+    return lightingProducts.map((p) => {
 
      const socket: SocketType =
   p.socket === "GU10" ||
@@ -327,16 +313,14 @@ export default function LightingPage() {
           : "";
 
       const mappedCategory: Category =
-        p.category === "common-areas"
-          ? "commonAreas"
-          : (p.category as Category) ?? "interior";
+        p.category;
 
       let mappedSub: Subcategory | undefined =
         p.subcategory as Subcategory | undefined;
 
       if (!mappedSub) {
         if (mappedCategory === "interior") {
-          mappedSub = isChandelier ? "chandeliers" : "interiorCeiling";
+          mappedSub = "interiorCeiling";
         } else if (mappedCategory === "exterior") {
           mappedSub = "exteriorCeiling";
         } else if (mappedCategory === "commonAreas") {
@@ -383,13 +367,6 @@ export default function LightingPage() {
 
   const products: Product[] = importedProducts;
 
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setHeroIndex((prev) => (prev + 1) % heroImages.length);
-    }, 4500);
-    return () => window.clearInterval(id);
-  }, []);
-
   const filtered = useMemo(() => {
     return products.filter((p) => {
       if (onlyFlicker && !p.flickerFree) return false;
@@ -431,162 +408,84 @@ export default function LightingPage() {
     ipMin,
   ]);
 
-  const tree = useMemo(() => {
-    const out: Record<Category, Record<string, Product[]>> = {
-      interior: {},
-      exterior: {},
-      industrial: {},
-      emergency: {},
-      commonAreas: {},
-    };
 
-    for (const p of filtered) {
-      const sub = p.subcategory ?? "__root__";
-      if (!out[p.category][sub]) out[p.category][sub] = [];
-      out[p.category][sub].push(p);
+  const [category, setCategory] = useState<Category | "all">("all");
+  const [subcategory, setSubcategory] = useState<string>("all");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(8);
+  const isBg = lang === "bg";
+  const activeFilters = [onlyFlicker, onlyRa, onlyIp, onlyDimmable, onlySensor, socketFilter !== "all", voltageFilter !== "all", ipMin !== "all"].filter(Boolean).length;
+  const categoryLabels: Record<Category | "all", string> = isBg
+    ? { all: "Всички", interior: "Интериорни", exterior: "Външни", industrial: "Индустриално", emergency: "Аварийно", commonAreas: "Общи части" }
+    : { all: "All", interior: "Home", exterior: "Outdoor", industrial: "Industrial", emergency: "Emergency", commonAreas: "Common areas" };
+  const categoryOrder: Category[] = ["interior", "exterior", "commonAreas", "industrial", "emergency"];
+  const subcategories = useMemo(() => Array.from(new Set(products.filter(p => category === "all" || p.category === category).map(p => p.subcategory ?? "__root__"))), [products, category]);
+  const matching = useMemo(() => {
+    const matches = filtered.filter(p => (category === "all" || p.category === category) && (subcategory === "all" || (p.subcategory ?? "__root__") === subcategory));
+    // Round-robin across fixture types, so the first screen shows a varied selection.
+    const groups = new Map<string, Product[]>();
+    for (const p of matches) {
+      const key = p.category + ":" + (p.subcategory ?? "__root__");
+      const group = groups.get(key) ?? [];
+      group.push(p);
+      groups.set(key, group);
     }
-    return out;
-  }, [filtered]);
-
-  const goContacts = (_p: Product) => {
-    router.push("/contacts");
+    const result: Product[] = [];
+    const buckets = Array.from(groups.values());
+    for (let index = 0; index < matches.length; index++) {
+      for (const group of buckets) if (group[index]) result.push(group[index]);
+    }
+    return result;
+  }, [filtered, category, subcategory]);
+  const resetFilters = () => {
+    setOnlyFlicker(false); setOnlyRa(false); setOnlyIp(false); setOnlyDimmable(false); setOnlySensor(false);
+    setSocketFilter("all"); setVoltageFilter("all"); setIpMin("all"); setVisibleCount(8);
   };
-
-  const pageBg =
-    lang === "bg" ? "bg-[#13182C] text-white" : "bg-white text-black";
-  const mutedText = lang === "bg" ? "opacity-70" : "text-gray-700";
-  const greenBorder =
-    lang === "bg" ? "border-2 border-[#2d6b35]" : "border border-[#2d6b35]";
-
+  const pageBg = isBg ? "bg-[#13182C] text-white" : "bg-white text-black";
+  const mutedText = isBg ? "text-white/75" : "text-gray-600";
+  const greenBorder = isBg ? "border border-[#2d6b35]" : "border border-[#2d6b35]";
+  const cardBorder = isBg ? "border-white/10 bg-[#1a2342]" : "border-gray-200 bg-white";
+  const chip = (selected: boolean) => `rounded-full border px-3 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62b946] ${selected ? "border-[#388644] bg-[#2d6b35] text-white" : isBg ? "border-white/20 text-white hover:border-[#62b946]" : "border-gray-300 text-gray-800 hover:border-[#2d6b35]"}`;
+  const quoteHref = (p: Product) => {
+    const subject = isBg ? "Запитване за доставка и монтаж на осветление" : "Lighting supply and installation enquiry";
+    const body = isBg ? `Здравейте, интересувам се от доставка и монтаж на:\n${p.name.bg}\n\nБрой тела:\nРайон в София:\nТелефон за контакт:\n` : `Hello, I am interested in supply and installation of:\n${p.name.en}\n\nQuantity:\nArea in Sofia:\nContact phone:\n`;
+    return `mailto:${business.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
   return (
- <main className={`min-h-screen ${pageBg} pt-[110px] md:pt-[120px]`}>
-  <section className="mx-auto max-w-7xl px-4 py-10">
-<div className={`relative overflow-hidden rounded-3xl ${greenBorder}`}>
-  <div className="relative h-[42vh] min-h-[360px] sm:h-[46vh] sm:min-h-[420px] md:h-[52vh] md:min-h-[500px] lg:h-[58vh] lg:min-h-[560px]">
-    <Image
-      src={heroImages[heroIndex]}
-      alt={content.h1}
-      fill
-      className="object-cover"
-      priority
-      sizes="100vw"
-    />
-
-    <div
-      className={`absolute inset-0 ${
-        lang === "bg" ? "bg-black/55" : "bg-black/25"
-      }`}
-    />
-
-    <div className="absolute inset-0 flex items-end p-5 sm:p-6 md:p-10 lg:p-14">
-      <div className="max-w-4xl">
-        <p
-          className={`text-sm ${
-            lang === "bg" ? "opacity-80 text-white" : "text-white/90"
-          }`}
-        >
-          {content.kicker}
-        </p>
-
-        <h1 className="mt-3 max-w-[900px] text-2xl font-semibold leading-tight text-white sm:text-3xl md:text-4xl lg:text-6xl">
-          {content.h1}
-        </h1>
-
-        <p className="mt-3 max-w-3xl text-sm leading-6 text-white/85 sm:mt-4 sm:text-base md:text-lg md:leading-8">
-          {content.lead}
-        </p>
-
-        <div className="mt-6 flex flex-wrap gap-3">
-          <a
-            href="#catalog"
-            className="inline-flex items-center justify-center rounded-xl border-2 border-[#2d6b35] px-5 py-3 text-sm font-semibold text-[#7dff94] hover:border-[#4da855] hover:text-[#4da855]"
-          >
-            {content.heroCta1}
-          </a>
-
-          <Link
-            href="/contacts"
-            className={`inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold ${
-              lang === "bg"
-                ? "bg-[#2d6b35] text-white hover:bg-[#4da855]"
-                : "border border-white text-white hover:bg-white/10"
-            }`}
-          >
-            {content.heroCta2}
-          </Link>
-        </div>
-
-        <div className="mt-6 flex gap-2">
-          {heroImages.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setHeroIndex(i)}
-              className={`h-2.5 w-10 rounded-full border ${
-                i === heroIndex
-                  ? "border-[#2d6b35] bg-[#2d6b35]"
-                  : "border-white/30 bg-white/10 hover:bg-white/15"
-              }`}
-              aria-label={`Hero ${i + 1}`}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-        <section id="installation" className="mt-8 scroll-mt-32">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <a href="#installation-prices" className={`rounded-2xl p-5 transition hover:border-[#62b946] ${greenBorder}`}>
-              <h2 className="text-xl font-semibold">{lang === "bg" ? "Само монтаж" : "Installation only"}</h2>
-              <p className={`mt-1 text-sm ${mutedText}`}>{lang === "bg" ? "Ваши осветителни тела • Виж цени ↓" : "Your own fixtures • View prices ↓"}</p>
-            </a>
-            <a href="#catalog" className={`rounded-2xl p-5 transition hover:border-[#62b946] ${greenBorder}`}>
-              <h2 className="text-xl font-semibold">{lang === "bg" ? "Доставка и монтаж" : "Supply & installation"}</h2>
-              <p className={`mt-1 text-sm ${mutedText}`}>{lang === "bg" ? "Осветление Vivalux • Виж каталог ↓" : "Vivalux lighting • Browse catalogue ↓"}</p>
-            </a>
+    <div className={`min-h-screen ${pageBg} pt-[110px] md:pt-[120px]`}>
+      <section className="mx-auto max-w-7xl px-4 py-5 sm:py-8">
+        <div className="relative isolate overflow-hidden rounded-3xl bg-[#111828]">
+          <Image src="/images/lighting/hero-1.jpg" alt={isBg ? "Интериорно осветление с монтирани осветителни тела" : "Installed interior lighting fixtures"} fill priority sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover object-center" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/70 to-black/35" />
+          <div className="relative max-w-3xl px-5 py-7 text-white sm:px-9 sm:py-10">
+            <h1 className="text-2xl font-semibold leading-tight sm:text-4xl md:text-5xl">{content.h1}</h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/90 sm:text-base">{content.lead}</p>
+            <div className="mt-5 flex flex-wrap items-center gap-2 sm:gap-3">
+              <a href={`tel:${business.phoneE164}`} onClick={() => trackEvent("contact_phone_click", { source: "lighting_hero" })} className="inline-flex items-center gap-2 rounded-xl bg-[#2d6b35] px-4 py-3 text-sm font-semibold text-white hover:bg-[#388644]"><Phone size={17} />{isBg ? "Заяви монтаж" : "Request installation"}</a>
+              <a href="#installation-prices" className="rounded-xl border border-white/60 px-4 py-3 text-sm font-semibold text-white hover:bg-white/10">{isBg ? "Цени за монтаж" : "Installation prices"}</a>
+              <a href="#catalog" className="inline-flex items-center gap-1 px-2 py-2 text-sm font-semibold text-white underline underline-offset-4"><ArrowDown size={16} />{isBg ? "Виж осветителите" : "Browse fixtures"}</a>
+            </div>
           </div>
-          <section id="installation-prices" className="mt-10 scroll-mt-32" aria-labelledby="installation-prices-title">
-            <h2 id="installation-prices-title" className="text-2xl font-semibold md:text-3xl">{lang === "bg" ? "Ценоразпис за монтаж на осветителни тела" : "Lighting installation prices"}</h2>
-            <p className={`mt-3 ${mutedText}`}>{lang === "bg" ? "Цени за труд с ДДС, без осветителни тела." : "Labour including VAT, excluding fixtures."}</p>
-            <div className={`mt-5 overflow-hidden rounded-2xl ${greenBorder}`}>
-              <table className="w-full text-left text-sm sm:text-base">
-                <thead className={lang === "bg" ? "bg-white/5" : "bg-gray-50"}>
-                  <tr><th scope="col" className="px-4 py-4 sm:px-6">{lang === "bg" ? "Вид монтаж" : "Installation type"}</th><th scope="col" className="px-4 py-4 text-right sm:px-6">{lang === "bg" ? "Цена за труд" : "Labour price"}</th></tr>
-                </thead>
-                <tbody>
-                  {[
-                    ["LED луничка", "LED downlight", 12],
-                    ["Единичен спот", "Single spotlight", 18],
-                    ["Аплик", "Wall light", 24],
-                    ["Стандартна плафониера", "Standard ceiling light", 30],
-                    ["Стандартен полилей", "Standard chandelier", 36],
-                    ["Декоративен полилей", "Decorative chandelier", 48],
-                    ["Сложно осветително тяло", "Complex lighting fixture", 60],
-                    ["LED лента", "LED strip", 10],
-                    ["Релсово осветление", "Track lighting", null],
-                    ["Цялостно осветление на жилище", "Whole-home lighting", null],
-                  ].map(([bg, en, price], i) => (
-                    <tr key={String(bg)} className={lang === "bg" ? "border-t border-white/10" : "border-t border-gray-200"}>
-                      <td className="px-4 py-3 sm:px-6">{lang === "bg" ? bg : en}</td>
-                      <td className="px-4 py-3 text-right font-semibold sm:px-6">{price === null ? (lang === "bg" ? "По оферта" : "On request") : `${lang === "bg" ? "от" : "from"} ${price} €/${i === 7 ? (lang === "bg" ? "л.м." : "m") : (lang === "bg" ? "бр." : "pc")}`}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            
-            <div className="mt-4 flex flex-wrap items-center gap-4">
-              <Link href="/contacts" className="inline-flex rounded-xl bg-[#2d6b35] px-5 py-3 font-semibold text-white hover:bg-[#388644]">{lang === "bg" ? "Заяви монтаж" : "Request installation"}</Link>
-              <a href="#installation-terms" className="text-sm underline underline-offset-4">{lang === "bg" ? "Условия и такса за посещение" : "Terms and call-out fee"}</a>
-            </div>
-          </section>
-        </section>
+        </div>
 
-        <section id="catalog" className="mt-12">
-          <h2 className="text-xl font-semibold">{content.sectionTitle}</h2>
-          <p className={`mt-2 ${mutedText}`}>{content.note}</p>
-
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+        <section id="catalog" className="mt-7 scroll-mt-28" aria-labelledby="catalog-title">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="catalog-title" className="text-xl font-semibold sm:text-2xl md:text-3xl">{content.sectionTitle}</h2>
+              <p className={`mt-1 text-sm ${mutedText}`}>{isBg ? "Изберете осветител с монтаж. Самостоятелна продажба на осветители не предлагаме." : "Choose a fixture for supply and installation. Fixtures are not sold separately."}</p>
+            </div>
+            <button type="button" aria-expanded={filtersOpen} aria-controls="lighting-filters" onClick={() => setFiltersOpen(v => !v)} className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${filtersOpen ? "border-[#388644] bg-[#2d6b35] text-white" : greenBorder}`}>
+              <SlidersHorizontal size={17} />{isBg ? "Филтри" : "Filters"}{activeFilters > 0 && <span className="rounded-full bg-[#2d6b35] px-2 py-0.5 text-xs text-white">{activeFilters}</span>}<ChevronDown size={15} className={filtersOpen ? "rotate-180" : ""} />
+            </button>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={isBg ? "Вид осветление" : "Lighting category"}>
+            {(["all", ...categoryOrder] as const).map(cat => <button key={cat} type="button" aria-pressed={category === cat} onClick={() => { setCategory(cat); setSubcategory("all"); setVisibleCount(8); }} className={chip(category === cat)}>{categoryLabels[cat]}</button>)}
+          </div>
+          {category !== "all" && subcategories.length > 1 && <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={isBg ? "Вид осветително тяло" : "Fixture type"}>
+            {["all", ...subcategories].map(sub => <button key={sub} type="button" aria-pressed={subcategory === sub} onClick={() => { setSubcategory(sub); setVisibleCount(8); }} className={chip(subcategory === sub)}>{sub === "all" ? categoryLabels.all : sub === "__root__" ? content.rootTitle : content.subs[sub as Subcategory] ?? sub}</button>)}
+          </div>}
+          <div id="lighting-filters" hidden={!filtersOpen} className={`mt-4 rounded-2xl border p-4 ${cardBorder}`}>
+          <div className="flex flex-wrap items-center gap-3">
             <TogglePill
               checked={onlyFlicker}
               onChange={setOnlyFlicker}
@@ -620,15 +519,16 @@ export default function LightingPage() {
           </div>
 <div className="mt-4 grid gap-3 md:flex md:flex-wrap md:items-center">
   <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-3 md:flex md:items-center">
-    <span
+    <label htmlFor="lighting-socketFilter"
       className={`text-sm font-semibold ${
         lang === "bg" ? "text-white/80" : "text-gray-700"
       }`}
     >
       {content.socketLabel}:
-    </span>
+    </label>
 
     <select
+      id="lighting-socketFilter"
       value={socketFilter}
       onChange={(e) =>
         setSocketFilter(e.target.value as SocketType | "all")
@@ -647,15 +547,16 @@ export default function LightingPage() {
   </div>
 
   <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-3 md:flex md:items-center">
-    <span
+    <label htmlFor="lighting-voltageFilter"
       className={`text-sm font-semibold ${
         lang === "bg" ? "text-white/80" : "text-gray-700"
       }`}
     >
       {content.voltageLabel}:
-    </span>
+    </label>
 
     <select
+      id="lighting-voltageFilter"
       value={voltageFilter}
       onChange={(e) =>
         setVoltageFilter(e.target.value === "all" ? "all" : e.target.value)
@@ -673,15 +574,16 @@ export default function LightingPage() {
   </div>
 
   <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-3 md:flex md:items-center">
-    <span
+    <label htmlFor="lighting-ipMin"
       className={`text-sm font-semibold ${
         lang === "bg" ? "text-white/80" : "text-gray-700"
       }`}
     >
       {content.ipLabel} ({content.ipFrom}):
-    </span>
+    </label>
 
     <select
+      id="lighting-ipMin"
       value={ipMin}
       onChange={(e) =>
         setIpMin(e.target.value === "all" ? "all" : Number(e.target.value))
@@ -702,131 +604,86 @@ export default function LightingPage() {
 </div>
 
 
-          <div className="mt-8 space-y-4">
-            {(Object.keys(content.categories) as Category[]).map((cat) => {
-              const catObj = tree[cat];
-              const hasAny = Object.keys(catObj).some(
-                (k) => (catObj[k]?.length ?? 0) > 0
-              );
-              if (!hasAny) return null;
 
-              const subsToRender = Object.keys(catObj).filter(
-                (k) => (catObj[k]?.length ?? 0) > 0
-              );
-
-              return (
-                <details key={cat} className={`rounded-2xl p-4 ${greenBorder}`}>
-                  <summary className="cursor-pointer select-none text-base font-semibold">
-                    {content.categories[cat]}
-                  </summary>
-
-                  <div className="mt-5 space-y-4">
-                    {subsToRender.map((subKey) => {
-                      const title =
-                        subKey === "__root__"
-                          ? content.rootTitle
-                          : (content.subs as any)[subKey] ?? subKey;
-
-                      return (
-                        <details
-                          key={subKey}
-                          className={`rounded-2xl p-4 ${greenBorder}`}
-                        >
-                          <summary className="cursor-pointer select-none text-sm font-semibold">
-                            {title}
-                          </summary>
-
-                          <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                            {catObj[subKey]!.map((p) => {
-                              const name = lang === "bg" ? p.name.bg : p.name.en;
-                              const desc = lang === "bg" ? p.desc.bg : p.desc.en;
-
-                              const voltageBadge =
-                                p.voltage === "230V" ? "220V" : p.voltage;
-
-                              return (
-                                <article
-                                  key={p.id}
-                                  className={`rounded-2xl p-4 ${greenBorder}`}
-                                >
-                                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-white p-3">
-                                    {!p.img ? (
-                                      <span className="absolute inset-0 flex items-center justify-center px-3 text-center text-sm text-gray-600">{lang === "bg" ? "Снимката предстои" : "Photo pending"}</span>
-                                    ) : (
-                                      <>
-                                        {p.img.startsWith("https://") && <span className="absolute inset-0 flex items-center justify-center px-3 text-center text-sm text-gray-600">{lang === "bg" ? "Снимката временно не е налична" : "Photo temporarily unavailable"}</span>}
-                                        <Image src={p.img} alt={name} fill unoptimized={p.img.startsWith("https://")} className="object-contain bg-white" sizes="(max-width: 1024px) 50vw, 25vw" onError={(e) => { if (p.img.startsWith("https://")) e.currentTarget.style.display = "none"; }} />
-                                      </>
-                                    )}
-                                  </div>
-
-                                  <div className="mt-3 flex flex-wrap gap-2">
-                                    {p.flickerFree && (
-                                      <Badge lang={lang}>Flicker-Free</Badge>
-                                    )}
-                                    {p.ra90 && <Badge lang={lang}>Ra≥90</Badge>}
-                                    {p.ip && <Badge lang={lang}>{p.ip}</Badge>}
-                                    {p.dimmable && (
-                                      <Badge lang={lang}>{content.dimLabel}</Badge>
-                                    )}
-                                    {p.sensor && (
-                                      <Badge lang={lang}>{content.sensorLabel}</Badge>
-                                    )}
-                                    {p.socket && <Badge lang={lang}>{p.socket}</Badge>}
-                                    {voltageBadge && (
-                                      <Badge lang={lang}>{voltageBadge}</Badge>
-                                    )}
-                                  </div>
-
-                                  <h3 className="mt-3 text-base font-semibold">
-                                    {name}
-                                  </h3>
-
-                                  {desc ? (
-                                    <p className={`mt-2 text-sm ${mutedText}`}>
-                                      {desc}
-                                    </p>
-                                  ) : null}
-
-                                  <div className={`mt-4 rounded-xl p-3 ${greenBorder}`}>
-                                    <p className="text-sm font-semibold">
-                                      {p.priceOnRequest ? (lang === "bg" ? "По запитване" : "On request") : <>{content.priceFrom}{" "}
-                                      {lang === "bg"
-                                        ? p.priceEur.toLocaleString("bg-BG")
-                                        : p.priceEur.toLocaleString("en-US")}{" "}
-                                      € /{" "}
-                                      {lang === "bg"
-                                        ? p.unit?.bg ?? "бр."
-                                        : p.unit?.en ?? "pcs"}</>}
-                                    </p>
-                                    <p className={`text-xs ${mutedText}`}>
-                                      {content.priceSub}
-                                    </p>
-                                  </div>
-
-                                  <button
-                                    onClick={() => goContacts(p)}
-                                    className={`mt-4 inline-flex w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold ${
-                                      lang === "bg"
-                                        ? "border-2 border-[#2d6b35] hover:text-[#4da855] hover:border-[#4da855]"
-                                        : "border border-[#2d6b35] text-black hover:bg-[#2d6b35] hover:text-white"
-                                    }`}
-                                  >
-                                    {content.cta}
-                                  </button>
-                                </article>
-                              );
-                            })}
-                          </div>
-                        </details>
-                      );
-                    })}
-                  </div>
-                </details>
-              );
-            })}
+            <div className="mt-4 flex items-center justify-between gap-2">
+              <button type="button" className="text-sm underline underline-offset-4" onClick={resetFilters}>{isBg ? "Изчисти филтрите" : "Clear filters"}</button>
+              <button type="button" className="rounded-xl bg-[#2d6b35] px-4 py-2 text-sm font-semibold text-white" onClick={() => { setFiltersOpen(false); setVisibleCount(8); }}>{isBg ? "Покажи резултатите" : "Show results"}</button>
+            </div>
           </div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <p aria-live="polite" className={`text-sm ${mutedText}`}>{matching.length} {isBg ? "модела" : "fixtures"} · {isBg ? "Цени с доставка и стандартен монтаж" : "Prices include supply and standard installation"}</p>
+            {activeFilters > 0 && !filtersOpen && <button type="button" onClick={resetFilters} className="text-sm underline underline-offset-4">{isBg ? "Изчисти филтрите" : "Clear filters"}</button>}
+          </div>
+          {matching.length === 0 ? <div className={`mt-4 rounded-2xl border p-6 text-center ${cardBorder}`}><p>{isBg ? "Няма модели по избраните филтри." : "No fixtures match the selected filters."}</p><button type="button" onClick={() => { resetFilters(); setCategory("all"); setSubcategory("all"); }} className="mt-3 rounded-xl bg-[#2d6b35] px-4 py-2 font-semibold text-white">{isBg ? "Виж всички модели" : "See all fixtures"}</button></div> : <div className="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {matching.map((p, index) => {
+              const name = p.name[lang];
+              const desc = p.desc[lang];
+              return <article key={p.id} className={`${index < visibleCount ? "flex" : "hidden"} min-w-0 flex-col overflow-hidden rounded-2xl border ${cardBorder}`}>
+                <div className="relative aspect-[4/3] overflow-hidden bg-white">
+                  <span className="absolute inset-0 flex items-center justify-center px-2 text-center text-xs text-gray-600">{isBg ? "Снимката временно не е налична" : "Photo temporarily unavailable"}</span>
+                  {p.img && <Image src={p.img} alt={name} fill unoptimized={p.img.startsWith("https://")} className="object-contain bg-white p-2 sm:p-3" sizes="(max-width: 1023px) 50vw, 25vw" onError={e => { e.currentTarget.style.display = "none"; }} />}
+                </div>
+                <div className="flex flex-1 flex-col p-3 sm:p-4">
+                  <h3 className="text-sm font-semibold leading-snug sm:text-base">{name}</h3>
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {p.flickerFree && <Badge lang={lang}>Flicker-Free</Badge>}{p.ra90 && <Badge lang={lang}>Ra≥90</Badge>}{p.ip && <Badge lang={lang}>{p.ip}</Badge>}
+                  </div>
+                  <p className="mt-3 text-base font-semibold sm:text-lg">{p.priceOnRequest ? (isBg ? "По запитване" : "On request") : ` ${content.priceFrom} ${p.priceEur.toLocaleString(isBg ? "bg-BG" : "en-US")} € / ${p.unit?.[lang] ?? (isBg ? "бр." : "pc")}`}</p>
+                  <p className={`text-xs ${mutedText}`}>{content.priceSub}</p>
+                  <details className="mt-2 mb-3">
+                    <summary className="cursor-pointer text-xs font-medium underline underline-offset-4 sm:text-sm">{isBg ? "Описание и характеристики" : "Details & specifications"}</summary>
+                    {desc && <p className={`mt-2 text-sm ${mutedText}`}>{desc}</p>}
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {p.dimmable && <Badge lang={lang}>{content.dimLabel}</Badge>}{p.sensor && <Badge lang={lang}>{content.sensorLabel}</Badge>}{p.socket && <Badge lang={lang}>{p.socket}</Badge>}{p.voltage && <Badge lang={lang}>{p.voltage}</Badge>}{p.powerW !== undefined && <Badge lang={lang}>{p.powerW} W</Badge>}{p.cct && <Badge lang={lang}>{p.cct}</Badge>}
+                    </div>
+                  </details>
+                  <a href={quoteHref(p)} onClick={() => trackEvent("contact_email_click", { source: "lighting_product", product_id: p.id })} aria-label={`${content.cta} – ${name} (${isBg ? "имейл" : "email"})`} className="mt-auto inline-flex min-h-11 items-center justify-center gap-1 rounded-xl bg-[#2d6b35] px-2 py-2 text-center text-xs font-semibold text-white hover:bg-[#388644] sm:text-sm"><Mail size={15} className="shrink-0" />{content.cta}</a>
+                </div>
+              </article>;
+            })}
+          </div>}
+          {matching.length > visibleCount && <div className="mt-5 text-center"><button type="button" onClick={() => setVisibleCount(v => v + 8)} className={`inline-flex items-center gap-2 rounded-xl border px-5 py-3 font-semibold ${greenBorder} hover:border-[#62b946]`}>{isBg ? "Виж още осветители" : "Show more fixtures"}<ChevronDown size={18}/></button><p className={`mt-2 text-xs ${mutedText}`}>{Math.min(visibleCount, matching.length)} / {matching.length}</p></div>}
         </section>
+
+        <section className={`mt-9 flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between ${cardBorder}`}>
+          <div><h2 className="text-lg font-semibold">{isBg ? "Вече имате осветителни тела?" : "Already have your fixtures?"}</h2><p className={`mt-1 text-sm ${mutedText}`}>{isBg ? "Монтираме и закупени от вас полилеи, плафони, лунички и LED осветление." : "We also install your own chandeliers, ceiling lights, downlights and LED fixtures."}</p></div>
+          <Link href="/contacts" onClick={() => trackEvent("lighting_contact_click", { source: "installation_only" })} className="inline-flex shrink-0 justify-center rounded-xl bg-[#2d6b35] px-4 py-3 text-sm font-semibold text-white hover:bg-[#388644]">{isBg ? "Запитване само за монтаж" : "Request installation only"}</Link>
+        </section>
+          <section id="installation-prices" className="mt-14 scroll-mt-28" aria-labelledby="installation-prices-title">
+            <h2 id="installation-prices-title" className="text-2xl font-semibold md:text-3xl">{lang === "bg" ? "Ценоразпис за монтаж на осветителни тела" : "Lighting installation prices"}</h2>
+            <p className={`mt-3 ${mutedText}`}>{lang === "bg" ? "Цени за труд с ДДС, без осветителни тела." : "Labour including VAT, excluding fixtures."}</p>
+            <div className={`mt-5 overflow-hidden rounded-2xl ${greenBorder}`}>
+              <table className="w-full text-left text-sm sm:text-base">
+                <thead className={lang === "bg" ? "bg-white/5" : "bg-gray-50"}>
+                  <tr><th scope="col" className="px-4 py-4 sm:px-6">{lang === "bg" ? "Вид монтаж" : "Installation type"}</th><th scope="col" className="px-4 py-4 text-right sm:px-6">{lang === "bg" ? "Цена за труд" : "Labour price"}</th></tr>
+                </thead>
+                <tbody>
+                  {[
+                    ["LED луничка", "LED downlight", 12],
+                    ["Единичен спот", "Single spotlight", 18],
+                    ["Аплик", "Wall light", 24],
+                    ["Стандартна плафониера", "Standard ceiling light", 30],
+                    ["Стандартен полилей", "Standard chandelier", 36],
+                    ["Декоративен полилей", "Decorative chandelier", 48],
+                    ["Сложно осветително тяло", "Complex lighting fixture", 60],
+                    ["LED лента", "LED strip", 10],
+                    ["Релсово осветление", "Track lighting", null],
+                    ["Цялостно осветление на жилище", "Whole-home lighting", null],
+                  ].map(([bg, en, price], i) => (
+                    <tr key={String(bg)} className={lang === "bg" ? "border-t border-white/10" : "border-t border-gray-200"}>
+                      <td className="px-4 py-3 sm:px-6">{lang === "bg" ? bg : en}</td>
+                      <td className="px-4 py-3 text-right font-semibold sm:px-6">{price === null ? (lang === "bg" ? "По оферта" : "On request") : `${lang === "bg" ? "от" : "from"} ${price} €/${i === 7 ? (lang === "bg" ? "л.м." : "m") : (lang === "bg" ? "бр." : "pc")}`}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            
+            <div className="mt-4 flex flex-wrap items-center gap-4">
+              <Link href="/contacts" onClick={() => trackEvent("lighting_contact_click", { source: "installation_prices" })} className="inline-flex rounded-xl bg-[#2d6b35] px-5 py-3 font-semibold text-white hover:bg-[#388644]">{lang === "bg" ? "Заяви монтаж" : "Request installation"}</Link>
+              <a href="#installation-terms" className="text-sm underline underline-offset-4">{lang === "bg" ? "Условия и такса за посещение" : "Terms and call-out fee"}</a>
+            </div>
+          </section>
 
         <section className="mt-12">
           <div id="installation-terms" className={`scroll-mt-32 rounded-2xl p-5 ${greenBorder}`}>
@@ -838,10 +695,12 @@ export default function LightingPage() {
           <h2 className="mt-10 text-2xl font-semibold">{lang === "bg" ? "Често задавани въпроси" : "Frequently asked questions"}</h2>
           <div className="mt-4 space-y-3">
             {(lang === "bg" ? [
+              ["Мога ли да закупя само осветително тяло?", "Не. Предлагаме доставка на осветителни тела като част от услугата за монтаж."],
               ["Монтирате ли осветление, купено от друг магазин?", "Да, монтираме и закупени от вас тела."],
               ["Какво включват цените в каталога?", "Тяло, доставка и стандартен монтаж. Допълнителните електроработи са по оферта."],
               ["Може ли да заявя монтаж само на едно тяло?", "Да. Изпратете модел, брой тела и адрес."]
             ] : [
+              ["Can I buy a fixture without installation?", "No. We supply fixtures as part of our installation service."],
               ["Can you install fixtures purchased elsewhere?", "Yes. You can request installation only."],
               ["What do catalog prices include?", "The fixture, delivery and standard installation. Additional electrical work is quoted separately."],
               ["Can I request installation of one fixture?", "Yes. Send the model and address so we can confirm pricing and availability."]
@@ -849,9 +708,10 @@ export default function LightingPage() {
               <details key={q} className={`rounded-xl p-4 ${greenBorder}`}><summary className="cursor-pointer font-semibold">{q}</summary><p className={`mt-3 ${mutedText}`}>{a}</p></details>
             ))}
           </div>
-          <Link href="/contacts" className="mt-6 inline-flex rounded-xl bg-[#2d6b35] px-5 py-3 font-semibold text-white hover:bg-[#388644]">{lang === "bg" ? "Заяви монтаж" : "Request installation"}</Link>
+          <Link href="/contacts" onClick={() => trackEvent("lighting_contact_click", { source: "lighting_footer" })} className="mt-6 inline-flex rounded-xl bg-[#2d6b35] px-5 py-3 font-semibold text-white hover:bg-[#388644]">{lang === "bg" ? "Заяви монтаж" : "Request installation"}</Link>
         </section>
+
       </section>
-    </main>
+    </div>
   );
 }
