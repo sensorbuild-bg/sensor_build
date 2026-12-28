@@ -409,43 +409,30 @@ export default function LightingPage() {
   ]);
 
 
-  const [category, setCategory] = useState<Category | "all">("all");
-  const [subcategory, setSubcategory] = useState<string>("all");
+  const [expandedCategory, setExpandedCategory] = useState<Category | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(8);
   const isBg = lang === "bg";
   const activeFilters = [onlyFlicker, onlyRa, onlyIp, onlyDimmable, onlySensor, socketFilter !== "all", voltageFilter !== "all", ipMin !== "all"].filter(Boolean).length;
-  const categoryLabels: Record<Category | "all", string> = isBg
-    ? { all: "Всички", interior: "Интериорни", exterior: "Външни", industrial: "Индустриално", emergency: "Аварийно", commonAreas: "Общи части" }
-    : { all: "All", interior: "Home", exterior: "Outdoor", industrial: "Industrial", emergency: "Emergency", commonAreas: "Common areas" };
   const categoryOrder: Category[] = ["interior", "exterior", "commonAreas", "industrial", "emergency"];
-  const subcategories = useMemo(() => Array.from(new Set(products.filter(p => category === "all" || p.category === category).map(p => p.subcategory ?? "__root__"))), [products, category]);
-  const matching = useMemo(() => {
-    const matches = filtered.filter(p => (category === "all" || p.category === category) && (subcategory === "all" || (p.subcategory ?? "__root__") === subcategory));
-    // Round-robin across fixture types, so the first screen shows a varied selection.
-    const groups = new Map<string, Product[]>();
-    for (const p of matches) {
-      const key = p.category + ":" + (p.subcategory ?? "__root__");
-      const group = groups.get(key) ?? [];
-      group.push(p);
-      groups.set(key, group);
+  const grouped = categoryOrder.map(category => {
+    const matches = filtered.filter(p => p.category === category);
+    const subgroups = new Map<string, Product[]>();
+    for (const product of matches) {
+      const key = product.subcategory ?? "__root__";
+      const items = subgroups.get(key) ?? [];
+      items.push(product);
+      subgroups.set(key, items);
     }
-    const result: Product[] = [];
-    const buckets = Array.from(groups.values());
-    for (let index = 0; index < matches.length; index++) {
-      for (const group of buckets) if (group[index]) result.push(group[index]);
-    }
-    return result;
-  }, [filtered, category, subcategory]);
+    return { category, matches, subgroups: Array.from(subgroups.entries()) };
+  }).filter(group => group.matches.length > 0);
   const resetFilters = () => {
     setOnlyFlicker(false); setOnlyRa(false); setOnlyIp(false); setOnlyDimmable(false); setOnlySensor(false);
-    setSocketFilter("all"); setVoltageFilter("all"); setIpMin("all"); setVisibleCount(8);
+    setSocketFilter("all"); setVoltageFilter("all"); setIpMin("all");
   };
   const pageBg = isBg ? "bg-[#13182C] text-white" : "bg-white text-black";
   const mutedText = isBg ? "text-white/75" : "text-gray-600";
   const greenBorder = isBg ? "border border-[#2d6b35]" : "border border-[#2d6b35]";
   const cardBorder = isBg ? "border-white/10 bg-[#1a2342]" : "border-gray-200 bg-white";
-  const chip = (selected: boolean) => `rounded-full border px-3 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#62b946] ${selected ? "border-[#388644] bg-[#2d6b35] text-white" : isBg ? "border-white/20 text-white hover:border-[#62b946]" : "border-gray-300 text-gray-800 hover:border-[#2d6b35]"}`;
   const quoteHref = (p: Product) => {
     const subject = isBg ? "Запитване за доставка и монтаж на осветление" : "Lighting supply and installation enquiry";
     const body = isBg ? `Здравейте, интересувам се от доставка и монтаж на:\n${p.name.bg}\n\nБрой тела:\nРайон в София:\nТелефон за контакт:\n` : `Hello, I am interested in supply and installation of:\n${p.name.en}\n\nQuantity:\nArea in Sofia:\nContact phone:\n`;
@@ -478,12 +465,6 @@ export default function LightingPage() {
               <SlidersHorizontal size={17} />{isBg ? "Филтри" : "Filters"}{activeFilters > 0 && <span className="rounded-full bg-[#2d6b35] px-2 py-0.5 text-xs text-white">{activeFilters}</span>}<ChevronDown size={15} className={filtersOpen ? "rotate-180" : ""} />
             </button>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={isBg ? "Вид осветление" : "Lighting category"}>
-            {(["all", ...categoryOrder] as const).map(cat => <button key={cat} type="button" aria-pressed={category === cat} onClick={() => { setCategory(cat); setSubcategory("all"); setVisibleCount(8); }} className={chip(category === cat)}>{categoryLabels[cat]}</button>)}
-          </div>
-          {category !== "all" && subcategories.length > 1 && <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={isBg ? "Вид осветително тяло" : "Fixture type"}>
-            {["all", ...subcategories].map(sub => <button key={sub} type="button" aria-pressed={subcategory === sub} onClick={() => { setSubcategory(sub); setVisibleCount(8); }} className={chip(subcategory === sub)}>{sub === "all" ? categoryLabels.all : sub === "__root__" ? content.rootTitle : content.subs[sub as Subcategory] ?? sub}</button>)}
-          </div>}
           <div id="lighting-filters" hidden={!filtersOpen} className={`mt-4 rounded-2xl border p-4 ${cardBorder}`}>
           <div className="flex flex-wrap items-center gap-3">
             <TogglePill
@@ -607,24 +588,65 @@ export default function LightingPage() {
 
             <div className="mt-4 flex items-center justify-between gap-2">
               <button type="button" className="text-sm underline underline-offset-4" onClick={resetFilters}>{isBg ? "Изчисти филтрите" : "Clear filters"}</button>
-              <button type="button" className="rounded-xl bg-[#2d6b35] px-4 py-2 text-sm font-semibold text-white" onClick={() => { setFiltersOpen(false); setVisibleCount(8); }}>{isBg ? "Покажи резултатите" : "Show results"}</button>
+              <button type="button" className="rounded-xl bg-[#2d6b35] px-4 py-2 text-sm font-semibold text-white" onClick={() => { setFiltersOpen(false); }}>{isBg ? "Покажи резултатите" : "Show results"}</button>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-            <p aria-live="polite" className={`text-sm ${mutedText}`}>{matching.length} {isBg ? "модела" : "fixtures"} · {isBg ? "Цени с доставка и стандартен монтаж" : "Prices include supply and standard installation"}</p>
+            <p aria-live="polite" className={`text-sm ${mutedText}`}>{filtered.length} {isBg ? "модела" : "fixtures"} · {isBg ? "Цени с доставка и стандартен монтаж" : "Prices include supply and standard installation"}</p>
             {activeFilters > 0 && !filtersOpen && <button type="button" onClick={resetFilters} className="text-sm underline underline-offset-4">{isBg ? "Изчисти филтрите" : "Clear filters"}</button>}
           </div>
-          {matching.length === 0 ? <div className={`mt-4 rounded-2xl border p-6 text-center ${cardBorder}`}><p>{isBg ? "Няма модели по избраните филтри." : "No fixtures match the selected filters."}</p><button type="button" onClick={() => { resetFilters(); setCategory("all"); setSubcategory("all"); }} className="mt-3 rounded-xl bg-[#2d6b35] px-4 py-2 font-semibold text-white">{isBg ? "Виж всички модели" : "See all fixtures"}</button></div> : <div className="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {matching.map((p, index) => {
+          {grouped.length === 0 ? (
+            <div className={`mt-4 rounded-2xl border p-6 text-center ${cardBorder}`}>
+              <p>{isBg ? "Няма модели по избраните филтри." : "No fixtures match the selected filters."}</p>
+              <button type="button" onClick={resetFilters} className="mt-3 rounded-xl bg-[#2d6b35] px-4 py-2 font-semibold text-white">{isBg ? "Изчисти филтрите" : "Clear filters"}</button>
+            </div>
+          ) : (
+            <div className="mt-3 grid grid-cols-2 items-start gap-3 md:grid-cols-3 lg:grid-cols-5 sm:gap-4">
+              {grouped.map(({ category, matches, subgroups }) => {
+                const expanded = expandedCategory === category;
+                // Prefer a local image for the category cover; leave every product in its original group.
+                const cover = matches.find(product => product.img.startsWith("/")) ?? matches[0];
+                const title = category === "commonAreas" ? (isBg ? "Стълбища и общи части" : "Staircase & common areas") : content.categories[category];
+                const panelId = `lighting-category-${category}`;
+                return (
+                  <section key={category} aria-labelledby={`${panelId}-title`} className={`min-w-0 overflow-hidden rounded-2xl border ${cardBorder} ${expanded ? "col-span-full" : "h-full"}`}>
+                    <h3 id={`${panelId}-title`} className={`px-3 pt-3 font-semibold leading-snug sm:px-4 sm:pt-4 ${expanded ? "text-xl sm:text-2xl" : "min-h-[3.5rem] text-sm sm:text-base"}`}>{title}</h3>
+                    <div className={expanded ? "hidden" : "flex flex-col"}>
+                      <div className="px-3 pt-2 sm:px-4">
+                        <p className={`text-xs ${mutedText}`}>{matches.length} {isBg ? "модела" : "fixtures"}</p>
+                      </div>
+                      <button type="button" aria-controls={panelId} aria-expanded={false} aria-label={`${isBg ? "Разгледай" : "Browse"} ${title}`} onClick={() => setExpandedCategory(category)} className="mt-3 block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#62b946]">
+                        <div className="relative aspect-[4/3] overflow-hidden bg-white">
+                          <span className="absolute inset-0 flex items-center justify-center px-2 text-center text-xs text-gray-600">{isBg ? "Снимката временно не е налична" : "Photo temporarily unavailable"}</span>
+                          {cover.img && <Image src={cover.img} alt={cover.name[lang]} fill unoptimized={cover.img.startsWith("https://")} className="bg-white object-contain p-2 sm:p-3" sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 20vw" onError={e => { e.currentTarget.style.display = "none"; }} />}
+                        </div>
+                        <div className="p-3 sm:p-4">
+                          <p className={`line-clamp-2 min-h-[2.5rem] text-xs leading-snug ${mutedText}`}>{cover.name[lang]}</p>
+                          <p className="mt-1 text-sm font-semibold">{cover.priceOnRequest ? (isBg ? "По запитване" : "On request") : `${content.priceFrom} ${cover.priceEur.toLocaleString(isBg ? "bg-BG" : "en-US")} € / ${cover.unit?.[lang] ?? (isBg ? "бр." : "pc")}`}</p>
+                          <span className={`text-[11px] ${mutedText}`}>{content.priceSub}</span>
+                          <span className="mt-3 flex min-h-11 items-center justify-center gap-1 rounded-xl bg-[#2d6b35] px-2 py-2 text-center text-xs font-semibold text-white hover:bg-[#388644] sm:text-sm">{isBg ? "Виж всички" : "View all"}<ChevronDown size={16} className="shrink-0" /></span>
+                        </div>
+                      </button>
+                    </div>
+                    <div id={panelId} className={expanded ? "px-3 pb-4 sm:px-4" : "hidden"}>
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                        <p className={`text-sm ${mutedText}`}>{matches.length} {isBg ? "модела" : "fixtures"}</p>
+                        <button type="button" aria-controls={panelId} aria-expanded={true} onClick={() => setExpandedCategory(null)} className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold ${greenBorder}`}>{isBg ? "Прибери моделите" : "Collapse fixtures"}<ChevronDown size={16} className="rotate-180" /></button>
+                      </div>
+                      {subgroups.map(([sub, items]) => (
+                        <div key={sub} className="mt-5">
+                          {(subgroups.length > 1 || sub !== "__root__") && <h4 className="mb-3 text-base font-semibold sm:text-lg">{sub === "__root__" ? content.rootTitle : content.subs[sub as Subcategory] ?? sub}</h4>}
+                          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                            {items.map(p => {
               const name = p.name[lang];
               const desc = p.desc[lang];
-              return <article key={p.id} className={`${index < visibleCount ? "flex" : "hidden"} min-w-0 flex-col overflow-hidden rounded-2xl border ${cardBorder}`}>
+              return <article key={p.id} className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border ${cardBorder}`}>
                 <div className="relative aspect-[4/3] overflow-hidden bg-white">
                   <span className="absolute inset-0 flex items-center justify-center px-2 text-center text-xs text-gray-600">{isBg ? "Снимката временно не е налична" : "Photo temporarily unavailable"}</span>
                   {p.img && <Image src={p.img} alt={name} fill unoptimized={p.img.startsWith("https://")} className="object-contain bg-white p-2 sm:p-3" sizes="(max-width: 1023px) 50vw, 25vw" onError={e => { e.currentTarget.style.display = "none"; }} />}
                 </div>
                 <div className="flex flex-1 flex-col p-3 sm:p-4">
-                  <h3 className="text-sm font-semibold leading-snug sm:text-base">{name}</h3>
+                  <h5 className="text-sm font-semibold leading-snug sm:text-base">{name}</h5>
                   <div className="mt-2 flex flex-wrap gap-1">
                     {p.flickerFree && <Badge lang={lang}>Flicker-Free</Badge>}{p.ra90 && <Badge lang={lang}>Ra≥90</Badge>}{p.ip && <Badge lang={lang}>{p.ip}</Badge>}
                   </div>
@@ -640,9 +662,16 @@ export default function LightingPage() {
                   <a href={quoteHref(p)} onClick={() => trackEvent("contact_email_click", { source: "lighting_product", product_id: p.id })} aria-label={`${content.cta} – ${name} (${isBg ? "имейл" : "email"})`} className="mt-auto inline-flex min-h-11 items-center justify-center gap-1 rounded-xl bg-[#2d6b35] px-2 py-2 text-center text-xs font-semibold text-white hover:bg-[#388644] sm:text-sm"><Mail size={15} className="shrink-0" />{content.cta}</a>
                 </div>
               </article>;
-            })}
-          </div>}
-          {matching.length > visibleCount && <div className="mt-5 text-center"><button type="button" onClick={() => setVisibleCount(v => v + 8)} className={`inline-flex items-center gap-2 rounded-xl border px-5 py-3 font-semibold ${greenBorder} hover:border-[#62b946]`}>{isBg ? "Виж още осветители" : "Show more fixtures"}<ChevronDown size={18}/></button><p className={`mt-2 text-xs ${mutedText}`}>{Math.min(visibleCount, matching.length)} / {matching.length}</p></div>}
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         <section className={`mt-9 flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between ${cardBorder}`}>
